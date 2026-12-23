@@ -100,7 +100,6 @@ app.post("/questions", async (req, res) => {
 app.post("/questions/:id/answers", async (req, res) => {
   const id = parseId(req.params.id);
   if (id === null) return res.status(404).json(NOT_FOUND);
-  console.log("bug");
 
   const question = await db
     .select()
@@ -109,7 +108,6 @@ app.post("/questions/:id/answers", async (req, res) => {
     .get();
 
   if (!question) return res.status(404).json(NOT_FOUND);
-  console.log("bug1");
 
   const { author, answer } = req.body ?? {};
 
@@ -123,8 +121,6 @@ app.post("/questions/:id/answers", async (req, res) => {
       .status(400)
       .json({ error: "Нэр болон хариулт хоосон байж болохгүй" });
   }
-  console.log("bug2");
-  console.log("asdf", { id, author, answer });
 
   const result = await db.batch([
     db
@@ -138,7 +134,6 @@ app.post("/questions/:id/answers", async (req, res) => {
     db.update(questions).set({ answered: true }).where(eq(questions.id, id)),
   ]);
 
-  console.log("bug4");
   return res.status(201).json(result[0][0]);
 });
 
@@ -178,12 +173,12 @@ app.delete("/questions/:id", async (req, res) => {
 
   const [, deletedQuestion] = await db.batch([
     db.delete(answers).where(eq(answers.question_id, id)),
-    db.delete(questions).where(eq(questions.id, id)).returning().get(),
+    db.delete(questions).where(eq(questions.id, id)).returning(),
   ]);
   if (deletedQuestion.length === 0) {
     return res.status(404).json(NOT_FOUND);
   }
-  return res.status(200).json(deletedQuestion.id);
+  return res.status(200).json(deletedQuestion[0].id);
 });
 
 app.listen(3000);
